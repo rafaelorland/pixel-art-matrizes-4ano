@@ -98,6 +98,8 @@
         background: #1e293b;
         padding: 0.2rem 1rem;
         border-radius: 40px;
+        flex-wrap: wrap;
+        justify-content: center;
     }
 
     .color {
@@ -338,8 +340,7 @@
 </div>
 
 <script>
-    // ======================= 🎨 12 FASES COM CORES REAIS (Pixel Art Colorido) =======================
-    // Cada pixel agora pode ter valores: 0=vazio, 1=verde, 2=vermelho, 3=azul, 4=amarelo, 5=roxo, 6=laranja, 7=ciano, 8=rosa
+    // ======================= 🎨 MAPA DE CORES PADRONIZADO =======================
     const colorMap = {
         1: "#2ecc71",  // verde
         2: "#e74c3c",  // vermelho
@@ -351,28 +352,22 @@
         8: "#ff6b6b"   // rosa
     };
 
-    const levels = [
-        // FASE 1 - CORAÇÃO VERMELHO E ROSA ❤️
-        {
-            name: "Coração",
-            data: Array(10).fill().map(() => Array(10).fill(0)),
-            colorGuide: true
-        },
-        // FASE 2 - CARINHA FELIZ
-        {
-            name: "Smile",
-            data: Array(10).fill().map(() => Array(10).fill(0)),
-            colorGuide: true
-        },
-        // FASE 3 - ARCO-ÍRIS
-        {
-            name: "Arco-Íris",
-            data: Array(10).fill().map(() => Array(10).fill(0)),
-            colorGuide: true
+    // Função auxiliar para normalizar cores (comparar de forma consistente)
+    function normalizeColor(color) {
+        if (!color || color === "white" || color === "rgb(255, 255, 255)" || color === "#ffffff" || color === "#FFF") {
+            return "white";
         }
-    ];
+        // Converte rgb para hex se necessário
+        if (color.startsWith("rgb")) {
+            const rgb = color.match(/\d+/g);
+            if (rgb) {
+                return "#" + ((1 << 24) + (parseInt(rgb[0]) << 16) + (parseInt(rgb[1]) << 8) + parseInt(rgb[2])).toString(16).slice(1).toLowerCase();
+            }
+        }
+        return color.toLowerCase();
+    }
 
-    // Construindo os desenhos coloridos
+    // ======================= 🎨 12 FASES COM DESENHOS COLORIDOS =======================
     // Coração (vermelho + rosa)
     const heart = Array(10).fill().map(() => Array(10).fill(0));
     const heartPattern = [
@@ -389,7 +384,7 @@
     ];
     for(let i=0;i<10;i++) for(let j=0;j<10;j++) heart[i][j]=heartPattern[i][j];
 
-    // Carinha feliz (amarela + olhos azuis)
+    // Carinha feliz
     const smile = Array(10).fill().map(() => Array(10).fill(0));
     const smilePattern = [
         [0,0,0,0,0,0,0,0,0,0],
@@ -421,7 +416,7 @@
         }
     }
 
-    // ESTRELA (amarela e laranja)
+    // Estrela
     const star = Array(10).fill().map(() => Array(10).fill(0));
     const starPattern = [
         [0,0,0,0,4,4,0,0,0,0],
@@ -437,7 +432,7 @@
     ];
     for(let i=0;i<10;i++) for(let j=0;j<10;j++) star[i][j]=starPattern[i][j];
 
-    // Flor (rosa e verde)
+    // Flor
     const flower = Array(10).fill().map(() => Array(10).fill(0));
     const flowerPattern = [
         [0,0,0,0,8,8,0,0,0,0],
@@ -453,7 +448,7 @@
     ];
     for(let i=0;i<10;i++) for(let j=0;j<10;j++) flower[i][j]=flowerPattern[i][j];
 
-    // Gatinho (laranja)
+    // Gatinho
     const cat = Array(10).fill().map(() => Array(10).fill(0));
     const catPattern = [
         [0,0,6,6,0,0,6,6,0,0],
@@ -469,7 +464,7 @@
     ];
     for(let i=0;i<10;i++) for(let j=0;j<10;j++) cat[i][j]=catPattern[i][j];
 
-    // Nave espacial (azul e ciano)
+    // Nave espacial
     const spaceship = Array(10).fill().map(() => Array(10).fill(0));
     const shipPattern = [
         [0,0,0,0,0,0,0,0,0,0],
@@ -485,7 +480,7 @@
     ];
     for(let i=0;i<10;i++) for(let j=0;j<10;j++) spaceship[i][j]=shipPattern[i][j];
 
-    // Diamante (roxo e turquesa)
+    // Diamante
     const diamond = Array(10).fill().map(() => Array(10).fill(0));
     const diamondPattern = [
         [0,0,0,0,0,0,0,0,0,0],
@@ -501,7 +496,7 @@
     ];
     for(let i=0;i<10;i++) for(let j=0;j<10;j++) diamond[i][j]=diamondPattern[i][j];
 
-    // Borboleta (várias cores)
+    // Borboleta
     const butterfly = Array(10).fill().map(() => Array(10).fill(0));
     const butterflyPattern = [
         [0,0,0,5,0,0,5,0,0,0],
@@ -517,7 +512,7 @@
     ];
     for(let i=0;i<10;i++) for(let j=0;j<10;j++) butterfly[i][j]=butterflyPattern[i][j];
 
-    // Pinguim (preto e branco + laranja)
+    // Pinguim
     const penguin = Array(10).fill().map(() => Array(10).fill(0));
     const penguinPattern = [
         [0,0,0,0,0,0,0,0,0,0],
@@ -533,7 +528,7 @@
     ];
     for(let i=0;i<10;i++) for(let j=0;j<10;j++) penguin[i][j]=penguinPattern[i][j];
 
-    // Árvore de Natal (verde + enfeites)
+    // Árvore de Natal
     const xmasTree = Array(10).fill().map(() => Array(10).fill(0));
     const treePattern = [
         [0,0,0,0,1,1,0,0,0,0],
@@ -549,6 +544,17 @@
     ];
     for(let i=0;i<10;i++) for(let j=0;j<10;j++) xmasTree[i][j]=treePattern[i][j];
 
+    // Pixel Mix - padrão divertido
+    const pixelMix = Array(10).fill().map(() => Array(10).fill(0));
+    for(let i=0;i<10;i++) {
+        for(let j=0;j<10;j++) {
+            if(i===5) pixelMix[5][j] = (j%2===0)?2:4;
+            if(j===5) pixelMix[i][5] = (i%2===0)?3:8;
+        }
+    }
+    pixelMix[2][2]=5; pixelMix[2][7]=6; pixelMix[7][2]=7; pixelMix[7][7]=1;
+    pixelMix[1][8]=8; pixelMix[8][1]=2; pixelMix[3][4]=4; pixelMix[6][6]=3;
+
     const levelsList = [
         { name: "❤️ Coração", data: heart },
         { name: "😊 Smile", data: smile },
@@ -561,13 +567,7 @@
         { name: "🦋 Borboleta", data: butterfly },
         { name: "🐧 Pinguim", data: penguin },
         { name: "🎄 Árvore", data: xmasTree },
-        { name: "🎨 Pixel Mix", data: (()=>{
-            const mix = Array(10).fill().map(()=>Array(10).fill(0));
-            for(let i=0;i<10;i++) mix[5][i]= (i%2===0)?2:4;
-            for(let i=0;i<10;i++) mix[i][5]= (i%2===0)?3:8;
-            mix[2][2]=5; mix[2][7]=6; mix[7][2]=7; mix[7][7]=1;
-            return mix;
-        })() }
+        { name: "🎨 Pixel Mix", data: pixelMix }
     ];
 
     let currentLevel = 0;
@@ -595,7 +595,6 @@
                 const colorValue = levelData[row][col];
                 if (colorValue !== 0 && colorMap[colorValue]) {
                     previewCell.style.backgroundColor = colorMap[colorValue];
-                    previewCell.style.boxShadow = "inset 0 0 0 1px rgba(255,255,255,0.3)";
                 } else {
                     previewCell.style.backgroundColor = "#2c3e50";
                 }
@@ -607,6 +606,7 @@
                 playerCell.style.backgroundColor = "white";
                 playerCell.dataset.row = row;
                 playerCell.dataset.col = col;
+                playerCell.dataset.requiredColor = colorValue !== 0 ? colorMap[colorValue] : "";
 
                 playerCell.addEventListener("click", (function(cell) {
                     return function() {
@@ -620,11 +620,6 @@
                                 cell.style.backgroundColor = selectedColor;
                             }
                         }
-                        messageDiv.innerHTML = eraserMode ? "🧽 Apagando..." : "🎨 Pintando!";
-                        setTimeout(() => {
-                            if(messageDiv.innerHTML.includes("Apagando") || messageDiv.innerHTML.includes("Pintando"))
-                                messageDiv.innerHTML = "🎨 Continue criando!";
-                        }, 800);
                     };
                 })(playerCell));
                 
@@ -632,6 +627,7 @@
             }
         }
         messageDiv.innerHTML = `🎨 Fase ${currentLevel+1}: ${levelsList[currentLevel].name} - Recrie as cores!`;
+        messageDiv.style.borderLeftColor = "#00d4ff";
     }
 
     function clearValidationClasses() {
@@ -652,16 +648,16 @@
             const cell = cells[i];
             const row = parseInt(cell.dataset.row);
             const col = parseInt(cell.dataset.col);
-            const bgColor = cell.style.backgroundColor;
+            const bgColorNormalized = normalizeColor(cell.style.backgroundColor);
             const requiredColorCode = levelData[row][col];
             
-            const isPainted = bgColor !== "white" && bgColor !== "";
+            const isPainted = bgColorNormalized !== "white";
             const requiredColor = requiredColorCode !== 0 ? colorMap[requiredColorCode] : null;
 
-            if (requiredColorCode !== 0 && isPainted && bgColor === requiredColor) {
+            if (requiredColorCode !== 0 && isPainted && bgColorNormalized === requiredColor) {
                 cell.classList.add("correct");
             } 
-            else if (requiredColorCode !== 0 && (!isPainted || bgColor !== requiredColor)) {
+            else if (requiredColorCode !== 0 && (!isPainted || bgColorNormalized !== requiredColor)) {
                 if(!isPainted) missingCount++;
                 else wrongCount++;
                 cell.classList.add("missing");
@@ -678,7 +674,7 @@
             messageDiv.innerHTML = "✨ PERFEITO! ✨ Cores exatas! Clique em PRÓXIMA FASE!";
             messageDiv.style.borderLeftColor = "#2ecc71";
         } else {
-            messageDiv.innerHTML = `❌ Faltam ${missingCount} pixel(s) e ${wrongCount} erro(s) de cor. Use as cores certas!`;
+            messageDiv.innerHTML = `❌ Faltam ${missingCount} pixel(s) para pintar e ${wrongCount} erro(s) de cor/posição. Use as cores certas!`;
             messageDiv.style.borderLeftColor = "#e74c3c";
         }
     }
@@ -694,9 +690,10 @@
     }
 
     function nextLevel() {
-        if (currentLevel + 1 < levelsList.length) currentLevel++;
-        else {
-            messageDiv.innerHTML = "🏆 PARABÉNS! Você completou todas as 12 fases! 🏆";
+        if (currentLevel + 1 < levelsList.length) {
+            currentLevel++;
+        } else {
+            messageDiv.innerHTML = "🏆 PARABÉNS! Você completou todas as 12 fases! 🏆 Recomeçando do nível 1!";
             currentLevel = 0;
         }
         updateLevelUI();
@@ -710,8 +707,9 @@
     }
 
     function prevLevel() {
-        if (currentLevel - 1 >= 0) currentLevel--;
-        else {
+        if (currentLevel - 1 >= 0) {
+            currentLevel--;
+        } else {
             messageDiv.innerHTML = "🌟 Você está na primeira fase! 🌟";
             return;
         }
@@ -722,7 +720,7 @@
             eraserMode = false;
             document.getElementById("eraserBtn").classList.remove("active");
         }
-        messageDiv.innerHTML = "🔁 Fase anterior!";
+        messageDiv.innerHTML = "🔁 Fase anterior carregada!";
         messageDiv.style.borderLeftColor = "#00d4ff";
     }
 
@@ -741,11 +739,11 @@
                 colorDivs.forEach(c => c.classList.remove("selected"));
                 colorDiv.classList.add("selected");
                 selectedColor = colorDiv.dataset.color;
-                messageDiv.innerHTML = `🎨 Cor ativa: ${selectedColor}`;
+                messageDiv.innerHTML = `🎨 Cor selecionada: ${selectedColor}`;
                 setTimeout(() => {
-                    if(messageDiv.innerHTML.includes("Cor ativa"))
-                        messageDiv.innerHTML = "🎨 Pinte o pixel art!";
-                }, 1000);
+                    if(messageDiv.innerHTML.includes("Cor selecionada"))
+                        messageDiv.innerHTML = "🎨 Clique nos pixels para pintar!";
+                }, 1200);
             });
         });
 
@@ -755,7 +753,7 @@
             if (eraserMode) {
                 eraserElement.classList.add("active");
                 document.querySelectorAll(".color").forEach(c => c.classList.remove("selected"));
-                messageDiv.innerHTML = "🧽 Borracha ATIVA!";
+                messageDiv.innerHTML = "🧽 Modo Borracha ATIVO! Clique para apagar.";
             } else {
                 eraserElement.classList.remove("active");
                 const defaultColor = document.querySelector(".color");
@@ -763,7 +761,7 @@
                     defaultColor.classList.add("selected");
                     selectedColor = defaultColor.dataset.color;
                 }
-                messageDiv.innerHTML = "🖌️ Modo Pincel!";
+                messageDiv.innerHTML = "🖌️ Modo Pincel ativado! Escolha uma cor.";
             }
         });
     }
