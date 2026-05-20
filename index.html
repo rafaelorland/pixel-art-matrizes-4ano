@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>🎨 Pixel Art na Malha | Desafio Criativo</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        user-select: none;
+    }
+
+    body {
+        background: linear-gradient(145deg, #1a1a2e 0%, #16213e 100%);
+        color: #f0f0f0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 1.5rem;
+        font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Container principal */
+    .game-container {
+        background: rgba(10, 20, 30, 0.6);
+        backdrop-filter: blur(2px);
+        border-radius: 2.5rem;
+        padding: 1.5rem 2rem;
+        box-shadow: 0 20px 35px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+        border: 1px solid rgba(0, 212, 255, 0.3);
+    }
+
+    h1 {
+        font-size: 2rem;
+        background: linear-gradient(135deg, #00d4ff, #7c4dff);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        letter-spacing: -0.5px;
+        margin-bottom: 0.25rem;
+    }
+
+    .sub {
+        color: #a0c4ff;
+        font-size: 0.85rem;
+        margin-bottom: 1rem;
+        border-bottom: 1px dashed #2c5282;
+        display: inline-block;
+    }
+
+    .info-panel {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 2rem;
+        flex-wrap: wrap;
+        background: #0f172a;
+        padding: 0.5rem 1.2rem;
+        border-radius: 60px;
+        margin-bottom: 1.5rem;
+    }
+
+    .level-badge {
+        background: #00d4ff20;
+        backdrop-filter: blur(4px);
+        padding: 0.3rem 1rem;
+        border-radius: 2rem;
+        font-weight: bold;
+    }
+
+    .level-badge span {
+        color: #00d4ff;
+        font-size: 1.6rem;
+        font-weight: 800;
+        margin: 0 4px;
+    }
+
+    .toolbar {
+        display: flex;
+        gap: 0.75rem;
+        background: #0a0f1c;
+        padding: 0.6rem 1rem;
+        border-radius: 48px;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        justify-content: center;
+        border: 1px solid #2d3748;
+    }
+
+    .color-picker {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        background: #1e293b;
+        padding: 0.2rem 1rem;
+        border-radius: 40px;
+    }
+
+    .color {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        border: 2px solid transparent;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    .color.selected {
+        border: 3px solid white;
+        transform: scale(1.15);
+        box-shadow: 0 0 0 2px #00d4ff, 0 0 0 4px #0f172a;
+    }
+
+    .eraser-tool {
+        background: #334155;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0.2rem 1rem;
+        border-radius: 40px;
+        cursor: pointer;
+        transition: 0.2s;
+        font-weight: 600;
+        border: 2px solid #475569;
+    }
+
+    .eraser-tool.active {
+        background: #e74c3c;
+        border-color: white;
+        color: white;
+        box-shadow: 0 0 10px #e74c3c;
+    }
+
+    .eraser-icon {
+        font-size: 1.3rem;
+    }
+
+    .game-area {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 2rem;
+        margin: 1rem 0;
+    }
+
+    .board-container {
+        background: #0b1120;
+        border-radius: 1.5rem;
+        padding: 0.8rem;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+        text-align: center;
+    }
+
+    .board-container h3 {
+        margin-bottom: 12px;
+        font-weight: 500;
+        background: #1e2a3a;
+        display: inline-block;
+        padding: 0.2rem 1.5rem;
+        border-radius: 30px;
+        font-size: 1rem;
+    }
+
+    .board {
+        display: grid;
+        grid-template-columns: repeat(10, 34px);
+        grid-template-rows: repeat(10, 34px);
+        gap: 3px;
+        background: #2d3748;
+        padding: 6px;
+        border-radius: 18px;
+        box-shadow: inset 0 0 4px #00000055, 0 6px 12px rgba(0,0,0,0.3);
+    }
+
+    .cell {
+        width: 34px;
+        height: 34px;
+        background-color: white;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: 0.08s linear;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+    }
+
+    .cell:hover {
+        filter: brightness(0.95);
+        transform: scale(0.97);
+    }
+
+    .preview .cell {
+        cursor: default;
+        background-color: #2c3e50;
+    }
+
+    /* Estilos de feedback sem destruir a pintura do usuário */
+    .cell.correct {
+        outline: 3px solid #2ecc71;
+        outline-offset: -2px;
+        box-shadow: 0 0 0 1px #14532d;
+    }
+
+    .cell.wrong {
+        outline: 3px solid #e74c3c;
+        outline-offset: -2px;
+        filter: brightness(0.95);
+    }
+
+    .cell.missing {
+        outline: 2px dashed #facc15;
+        outline-offset: -1px;
+        background-blend-mode: overlay;
+        opacity: 0.9;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 14px;
+        justify-content: center;
+        margin: 20px 0 12px;
+        flex-wrap: wrap;
+    }
+
+    button {
+        background: #1e293b;
+        border: none;
+        padding: 10px 22px;
+        border-radius: 40px;
+        font-weight: bold;
+        color: white;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: 0.2s;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        border-bottom: 2px solid #3b4b66;
+    }
+
+    button:hover {
+        transform: translateY(-3px);
+        filter: brightness(1.1);
+        background: #2d3b50;
+    }
+
+    .message {
+        background: #0f172ad9;
+        backdrop-filter: blur(12px);
+        padding: 0.8rem 1.8rem;
+        border-radius: 3rem;
+        font-size: 1.1rem;
+        font-weight: bold;
+        text-align: center;
+        margin-top: 12px;
+        border-left: 5px solid #00d4ff;
+        width: fit-content;
+        max-width: 90%;
+    }
+
+    footer {
+        font-size: 0.7rem;
+        opacity: 0.7;
+        margin-top: 20px;
+    }
+
+    @media (max-width: 780px) {
+        .board {
+            grid-template-columns: repeat(10, 28px);
+            grid-template-rows: repeat(10, 28px);
+            gap: 2px;
+        }
+        .cell {
+            width: 28px;
+            height: 28px;
+        }
+        .game-container {
+            padding: 1rem;
+        }
+        .color {
+            width: 32px;
+            height: 32px;
+        }
+    }
+</style>
+</head>
+<body>
+<div class="game-container">
+    <h1>🎨 PIXEL ART NA MALHA</h1>
+    <div style="text-align:center"><span class="sub">✦ recrie o modelo com suas cores ✦</span></div>
+
+    <div class="info-panel">
+        <div class="level-badge">🎯 FASE <span id="level">1</span> / <span id="totalLevels">8</span></div>
+        <div style="display:flex; gap:8px;"><span>🖌️</span> <span>Clique e pinte!</span></div>
+    </div>
+
+    <div class="toolbar">
+        <div class="color-picker" id="colorPalette">
+            <div class="color selected" style="background:#2ecc71" data-color="#2ecc71"></div>
+            <div class="color" style="background:#e74c3c" data-color="#e74c3c"></div>
+            <div class="color" style="background:#3498db" data-color="#3498db"></div>
+            <div class="color" style="background:#f1c40f" data-color="#f1c40f"></div>
+            <div class="color" style="background:#9b59b6" data-color="#9b59b6"></div>
+            <div class="color" style="background:#e67e22" data-color="#e67e22"></div>
+        </div>
+        <div id="eraserBtn" class="eraser-tool">
+            <span class="eraser-icon">🧽</span> <span>Borracha</span>
+        </div>
+    </div>
+
+    <div class="game-area">
+        <div class="board-container">
+            <h3>✨ MODELO ✨</h3>
+            <div class="board preview" id="preview"></div>
+        </div>
+        <div class="board-container">
+            <h3>🎨 SUA OBRA-PRIMA</h3>
+            <div class="board" id="player"></div>
+        </div>
+    </div>
+
+    <div class="button-group">
+        <button onclick="checkBoard()">✅ VERIFICAR</button>
+        <button onclick="nextLevel()">⏩ PRÓXIMA FASE</button>
+        <button onclick="resetBoard()">🧹 LIMPAR TUDO</button>
+        <button onclick="prevLevel()">⏪ FASE ANTERIOR</button>
+    </div>
+    <div class="message" id="message">🎨 Escolha uma cor e recrie o desenho!</div>
+    <footer>💡 Dica: use a borracha para apagar | Bordas verdes = correto | Bordas vermelhas = excesso | Tracejado = falta pintar</footer>
+</div>
+
+<script>
+    // ======================= 🎨 NOVOS DESENHOS + MAIS RODADAS =======================
+    // Total 8 fases com formas criativas e temáticas (coração, smile, estrela, seta, flor, gatinho, nave, diamante)
+    const levels = [
+        // FASE 1 - CORAÇÃO ROMÂNTICO ❤️
+        [
+            [0,0,0,0,1,1,0,0,0,0],
+            [0,0,1,1,1,1,1,1,0,0],
+            [0,1,1,1,1,1,1,1,1,0],
+            [1,1,1,1,1,1,1,1,1,1],
+            [1,1,1,1,1,1,1,1,1,1],
+            [0,1,1,1,1,1,1,1,1,0],
+            [0,0,1,1,1,1,1,1,0,0],
+            [0,0,0,1,1,1,1,0,0,0],
+            [0,0,0,0,1,1,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0]
+        ],
+        // FASE 2 - CARINHA FELIZ 😊
+        [
+            [0,0,0,0,0,0,0,0,0,0],
+            [0,0,1,1,0,0,1,1,0,0],
+            [0,0,1,1,0,0,1,1,0,0],
+            [0,0,0,0,0,0,0,0,0,0],
+            [0,1,0,0,0,0,0,0,1,0],
+            [0,0,1,0,0,0,0,1,0,0],
+            [0,0,0,1,1,1,1,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0]
+        ],
+        // FASE 3 - ESTRELA CINTILANTE ⭐
+        [
+            [0,0,0,0,1,1,0,0,0,0],
+            [0,0,0,1,1,1,1,0,0,0],
+            [0,0,1,1,1,1,1,1,0,0],
+            [0,1,1,1,1,1,1,1,1,0],
+            [1,1,1,1,1,1,1,1,1,1],
+            [0,1,1,1,0,0,1,1,1,0],
+            [0,0,1,0,0,0,0,1,0,0],
+            [0,0,0,1,0,0,1,0,0,0],
+            [0,0,0,0,1,1,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0]
+        ],
+        // FASE 4 - SETA PARA CIMA 🚀
+        [
+            [0,0,0,0,1,1,0,0,0,0],
+            [0,0,0,1,1,1,1,0,0,0],
+            [0,0,1,1,1,1,1,1,0,0],
+            [0,1,1,1,1,1,1,1,1,0],
+            [0,0,0,1,1,1,1,0,0,0],
+            [0,0,0,1,1,1,1,0,0,0],
+            [0,0,0,1,1,1,1,0,0,0],
+            [0,0,0,1,1,1,1,0,0,0],
+            [0,0,0,1,1,1,1,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0]
+        ],
+        // FASE 5 - FLOR 🌸
+        [
+            [0,0,0,0,1,1,0,0,0,0],
+            [0,0,0,1,1,1,1,0,0,0],
+            [0,0,1,1,0,0,1,1,0,0],
+            [0,1,0,0,0,0,0,0,1,0],
+            [1,1,0,1,1,1,1,0,1,1],
+            [0,1,0,1,1,1,1,0,1,0],
+            [0,0,1,0,0,0,0,1,0,0],
+            [0,0,0,1,0,0,1,0,0,0],
+            [0,0,0,0,1,1,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0]
+        ],
+        // FASE 6 - GATINHO 😺
+        [
+            [0,0,1,1,0,0,1,1,0,0],
+            [0,0,1,1,0,0,1,1,0,0],
+            [0,0,0,0,0,0,0,0,0,0],
+            [0,1,0,0,0,0,0,0,1,0],
+            [0,1,0,0,0,0,0,0,1,0],
+            [0,0,1,1,1,1,1,1,0,0],
+            [0,0,0,1,0,0,1,0,0,0],
+            [0,0,1,0,0,0,0,1,0,0],
+            [0,0,1,1,1,1,1,1,0,0],
+            [0,0,0,0,0,0,0,0,0,0]
+        ],
+        // FASE 7 - NAVE ESPACIAL 🛸
+        [
+            [0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,1,1,0,0,0,0],
+            [0,0,0,1,1,1,1,0,0,0],
+            [0,0,1,1,1,1,1,1,0,0],
+            [1,1,1,1,1,1,1,1,1,1],
+            [0,1,1,0,0,0,0,1,1,0],
+            [0,0,1,0,0,0,0,1,0,0],
+            [0,0,0,1,1,1,1,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,0,0,0,0,0,0]
+        ],
+        // FASE 8 - DIAMANTE MÁGICO 💎
+        [
+            [0,0,0,0,0,0,0,0,0,0],
+            [0,0,0,0,1,1,0,0,0,0],
+            [0,0,0,1,1,1,1,0,0,0],
+            [0,0,1,1,1,1,1,1,0,0],
+            [0,1,1,1,1,1,1,1,1,0],
+            [1,1,1,1,1,1,1,1,1,1],
+            [0,1,1,1,1,1,1,1,1,0],
+            [0,0,1,1,1,1,1,1,0,0],
+            [0,0,0,1,1,1,1,0,0,0],
+            [0,0,0,0,1,1,0,0,0,0]
+        ]
+    ];
+
+    let currentLevel = 0;
+    let selectedColor = "#2ecc71";
+    let eraserMode = false;
+
+    // Elementos DOM
+    const previewBoard = document.getElementById("preview");
+    const playerBoard = document.getElementById("player");
+    const messageDiv = document.getElementById("message");
+    const levelSpan = document.getElementById("level");
+    const totalLevelsSpan = document.getElementById("totalLevels");
+
+    totalLevelsSpan.innerText = levels.length;
+
+    // Criação dos tabuleiros
+    function createBoards() {
+        previewBoard.innerHTML = "";
+        playerBoard.innerHTML = "";
+        const levelData = levels[currentLevel];
+
+        for (let row = 0; row < 10; row++) {
+            for (let col = 0; col < 10; col++) {
+                // Preview (modelo)
+                const previewCell = document.createElement("div");
+                previewCell.classList.add("cell");
+                if (levelData[row][col] === 1) {
+                    previewCell.style.backgroundColor = "#2ecc71";
+                    previewCell.style.boxShadow = "inset 0 0 0 1px #a0e6a0";
+                } else {
+                    previewCell.style.backgroundColor = "#2c3e50";
+                }
+                previewBoard.appendChild(previewCell);
+
+                // Tabuleiro do jogador
+                const playerCell = document.createElement("div");
+                playerCell.classList.add("cell");
+                playerCell.style.backgroundColor = "white";
+                playerCell.dataset.row = row;
+                playerCell.dataset.col = col;
+
+                // Evento de pintura com suporte à borracha e remoção de classes de validação
+                playerCell.addEventListener("click", (function(cell, r, c) {
+                    return function() {
+                        // Remove quaisquer marcadores de correção/erro/missing desse pixel
+                        cell.classList.remove("correct", "wrong", "missing");
+                        
+                        if (eraserMode) {
+                            // Modo borracha: apaga completamente (fundo branco)
+                            cell.style.backgroundColor = "white";
+                        } else {
+                            // Modo pincel: alterna se já estiver com a cor atual -> branco, senão aplica cor
+                            if (cell.style.backgroundColor === selectedColor) {
+                                cell.style.backgroundColor = "white";
+                            } else {
+                                cell.style.backgroundColor = selectedColor;
+                            }
+                        }
+                        // Pequeno feedback tátil
+                        messageDiv.innerHTML = eraserMode ? "🧽 Borracha ativa!" : "🎨 Pintando com sua cor!";
+                        setTimeout(() => {
+                            if(messageDiv.innerHTML.includes("Borracha") || messageDiv.innerHTML.includes("Pintando"))
+                                if(messageDiv.innerHTML !== "✅ Perfeito! Avance para próxima fase." && messageDiv.innerHTML !== "❌ Ainda faltam acertos!")
+                                    messageDiv.innerHTML = "🎨 Continue pintando!";
+                        }, 1200);
+                    };
+                })(playerCell, row, col));
+                
+                playerBoard.appendChild(playerCell);
+            }
+        }
+        // reset da mensagem ao mudar de fase
+        messageDiv.innerHTML = "🎨 Nova fase! Recrie o desenho!";
+    }
+
+    // Limpa todas as classes de validação e mantém as cores atuais
+    function clearValidationClasses() {
+        const cells = playerBoard.querySelectorAll(".cell");
+        cells.forEach(cell => {
+            cell.classList.remove("correct", "wrong", "missing");
+        });
+    }
+
+    // Verificação completa e feedback visual + contagem
+    function checkBoard() {
+        const cells = playerBoard.querySelectorAll(".cell");
+        const levelData = levels[currentLevel];
+        let allCorrect = true;
+        let missingCount = 0;
+        let wrongCount = 0;
+
+        // Primeiro remove todas as classes anteriores
+        clearValidationClasses();
+
+        for (let i = 0; i < cells.length; i++) {
+            const cell = cells[i];
+            const row = parseInt(cell.dataset.row);
+            const col = parseInt(cell.dataset.col);
+            const isPainted = cell.style.backgroundColor !== "white" && cell.style.backgroundColor !== "";
+            const required = levelData[row][col] === 1;
+
+            if (required && isPainted) {
+                // Correto: pintou onde deveria
+                cell.classList.add("correct");
+            } 
+            else if (required && !isPainted) {
+                // Faltou pintar
+                cell.classList.add("missing");
+                allCorrect = false;
+                missingCount++;
+            }
+            else if (!required && isPainted) {
+                // Pintou onde não deveria (excesso)
+                cell.classList.add("wrong");
+                allCorrect = false;
+                wrongCount++;
+            }
+            // se não requer e não pintou -> neutro
+        }
+
+        if (allCorrect) {
+            messageDiv.innerHTML = "✨ PERFEITO! ✨ Você recriou a arte! Clique em PRÓXIMA FASE!";
+            messageDiv.style.borderLeftColor = "#2ecc71";
+            // Efeito sonoro mental - feedback vibrante
+        } else {
+            messageDiv.innerHTML = `❌ Ainda com ${missingCount} falta(s) e ${wrongCount} excesso(s). Ajuste e verifique novamente!`;
+            messageDiv.style.borderLeftColor = "#e74c3c";
+        }
+    }
+
+    // reset board - limpa todas as pinturas e classes
+    function resetBoard() {
+        const cells = playerBoard.querySelectorAll(".cell");
+        cells.forEach(cell => {
+            cell.style.backgroundColor = "white";
+            cell.classList.remove("correct", "wrong", "missing");
+        });
+        messageDiv.innerHTML = "🧹 Tabuleiro limpo! Recomece a pintura!";
+        messageDiv.style.borderLeftColor = "#00d4ff";
+    }
+
+    // next level
+    function nextLevel() {
+        if (currentLevel + 1 < levels.length) {
+            currentLevel++;
+        } else {
+            // Se já na última, volta pra primeira depois de comemorar
+            messageDiv.innerHTML = "🏆 PARABÉNS! Você zerou todas as fases! 🏆 Recomeçando do nível 1!";
+            currentLevel = 0;
+        }
+        updateLevelUI();
+        createBoards();
+        clearValidationClasses();
+        // reset do modo borracha ao mudar fase (opcional mas evita confusão)
+        if(eraserMode){
+            eraserMode = false;
+            document.getElementById("eraserBtn").classList.remove("active");
+        }
+        messageDiv.style.borderLeftColor = "#00d4ff";
+    }
+
+    // previous level (UX extra)
+    function prevLevel() {
+        if (currentLevel - 1 >= 0) {
+            currentLevel--;
+        } else {
+            messageDiv.innerHTML = "🌟 Você está na primeira fase! 🌟";
+            return;
+        }
+        updateLevelUI();
+        createBoards();
+        clearValidationClasses();
+        if(eraserMode){
+            eraserMode = false;
+            document.getElementById("eraserBtn").classList.remove("active");
+        }
+        messageDiv.innerHTML = "🔁 Fase anterior carregada! Divirta-se!";
+        messageDiv.style.borderLeftColor = "#00d4ff";
+    }
+
+    function updateLevelUI() {
+        levelSpan.innerText = currentLevel + 1;
+    }
+
+    // Inicialização das ferramentas (cores + borracha)
+    function initTools() {
+        const colorDivs = document.querySelectorAll(".color");
+        colorDivs.forEach(colorDiv => {
+            colorDiv.addEventListener("click", () => {
+                // Desativa borracha se ativa
+                if (eraserMode) {
+                    eraserMode = false;
+                    document.getElementById("eraserBtn").classList.remove("active");
+                }
+                // Marca cor selecionada
+                colorDivs.forEach(c => c.classList.remove("selected"));
+                colorDiv.classList.add("selected");
+                selectedColor = colorDiv.dataset.color;
+                messageDiv.innerHTML = `🎨 Cor ativa: ${selectedColor}`;
+                setTimeout(() => {
+                    if(messageDiv.innerHTML.includes("Cor ativa"))
+                        messageDiv.innerHTML = "🎨 Pinte os quadradinhos!";
+                }, 1000);
+            });
+        });
+
+        const eraserElement = document.getElementById("eraserBtn");
+        eraserElement.addEventListener("click", () => {
+            // Alterna modo borracha
+            eraserMode = !eraserMode;
+            if (eraserMode) {
+                eraserElement.classList.add("active");
+                // Remove seleção de cores visual
+                document.querySelectorAll(".color").forEach(c => c.classList.remove("selected"));
+                messageDiv.innerHTML = "🧽 Modo Borracha ATIVO! Clique nos pixels para apagar.";
+            } else {
+                eraserElement.classList.remove("active");
+                // Reativa a primeira cor como padrão visual (se nenhuma cor estiver selecionada)
+                const defaultColor = document.querySelector(".color");
+                if(defaultColor && !document.querySelector(".color.selected")){
+                    defaultColor.classList.add("selected");
+                    selectedColor = defaultColor.dataset.color;
+                }
+                messageDiv.innerHTML = "🖌️ Modo Pincel: escolha uma cor!";
+            }
+        });
+    }
+
+    // Adicionar evento de limpeza nas células após check, mas já garantimos remoção ao pintar.
+    // Também oferecer botão de "verificar" com reset parcial de classes feito.
+
+    // Inicialização completa
+    function initGame() {
+        createBoards();
+        initTools();
+        updateLevelUI();
+        // Removemos qualquer classe fantasma
+        clearValidationClasses();
+    }
+
+    initGame();
+</script>
+</body>
+</html>
